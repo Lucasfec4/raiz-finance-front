@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { TrendingUp, PlusCircle, Trash2, ArrowUpRight, DollarSign, Leaf } from 'lucide-react';
 import Sidebar from '../../components/Sidebar';
+import { formatCurrency, todayIso } from '@/lib/format';
 import { categoryService, type Category } from '@/services/categoryService';
 import {
   transactionService,
@@ -9,17 +10,6 @@ import {
   type TransactionSummary,
   type TransactionType,
 } from '@/services/transactionService';
-
-function formatCurrency(value: number): string {
-  return value.toLocaleString('pt-BR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-function todayIso(): string {
-  return new Date().toISOString().split('T')[0];
-}
 
 export function Dashboard() {
   const [cycle, setCycle] = useState<CycleType>('monthly');
@@ -37,6 +27,8 @@ export function Dashboard() {
   const [occurredAt, setOccurredAt] = useState(todayIso());
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+
 
   const loadData = useCallback(async (selectedCycle: CycleType) => {
     setLoading(true);
@@ -105,6 +97,7 @@ export function Dashboard() {
   };
 
   return (
+
     <div className="min-h-screen bg-[#f9f6f0] text-[#2c3521] flex flex-col md:flex-row font-sans selection:bg-[#3f5231] selection:text-white">
       <Sidebar />
       <main className="flex-1 px-4 sm:px-8 md:px-12 py-8 overflow-y-auto bg-gradient-to-br from-[#f9f6f0] via-[#f2ece1] to-[#e8efe4]">
@@ -128,18 +121,16 @@ export function Dashboard() {
                   key={option.value}
                   type="button"
                   onClick={() => setCycle(option.value)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                    cycle === option.value
-                      ? 'bg-[#3f5231] text-white border-[#3f5231]'
-                      : 'bg-[#fbf9f4] text-[#74695d] border-[#dfcfb9] hover:border-[#3f5231]'
-                  }`}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${cycle === option.value
+                    ? 'bg-[#3f5231] text-white border-[#3f5231]'
+                    : 'bg-[#fbf9f4] text-[#74695d] border-[#dfcfb9] hover:border-[#3f5231]'
+                    }`}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
           </header>
-
           {error && (
             <div
               role="alert"
@@ -282,9 +273,8 @@ export function Dashboard() {
                         </span>
                       </td>
                       <td
-                        className={`p-4 text-right font-bold ${
-                          t.type === 'income' ? 'text-[#3f5231]' : 'text-[#9e734c]'
-                        }`}
+                        className={`p-4 text-right font-bold ${t.type === 'income' ? 'text-[#3f5231]' : 'text-[#9e734c]'
+                          }`}
                       >
                         {t.type === 'income' ? '+ ' : '- '}R$ {formatCurrency(Number(t.amount))}
                       </td>
