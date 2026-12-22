@@ -15,6 +15,12 @@ export default defineConfig({
     watch: {
       usePolling: true,
     },
+    proxy: {
+      '/api': {
+        target: 'http://app:8080',
+        changeOrigin: true,
+      },
+    },
   },
   test: {
     environment: 'jsdom',

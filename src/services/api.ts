@@ -1,6 +1,6 @@
 export const TOKEN_STORAGE_KEY = 'auth_token'
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080'
+const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? ''
 
 export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY)
