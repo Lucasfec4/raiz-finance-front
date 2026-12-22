@@ -4,36 +4,97 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from 'react-router-dom';
+import { authService } from '@/services/authService';
+
+type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
 
 export default function LoginPage() {
-  const [signup, setSignup] = useState(false);
+  const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
   const [confirmation, setConfirmation] = useState(false);
   const navigate = useNavigate();
 
-  function submit(event: React.FormEvent) {
+  const isSignup = mode === 'signup';
+
+  async function submitAuth(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError('');
+    setMessage('');
 
-    setTimeout(() => {
-      setBusy(false);
-      if (signup && !confirmation) {
-        setConfirmation(true);
+    try {
+      if (isSignup) {
+        await authService.register({
+          name,
+          nickname,
+          email,
+          password,
+          password_confirmation: password,
+        });
+        navigate('/dashboard');
         return;
       }
+
+      await authService.login({ email, password });
       navigate('/dashboard');
-    }, 600);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao autenticar.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitForgot(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      await authService.forgotPassword(email);
+      setMessage('Código enviado! Informe o token e sua nova senha abaixo.');
+      setMode('reset');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao solicitar recuperação.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitReset(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      await authService.resetPassword({
+        email,
+        token: resetToken,
+        password: newPassword,
+        password_confirmation: newPassword,
+      });
+      setMessage('Senha redefinida com sucesso. Faça login com sua nova senha.');
+      setResetToken('');
+      setNewPassword('');
+      setMode('login');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao redefinir senha.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <main className="min-h-screen text-[#2c352d] flex items-center justify-center p-6 relative overflow-hidden selection:bg-[#4a6b51] selection:text-white">
-
-      {/* Foto da planta original com preenchimento perfeito nas laterais (sem barras vazias) */}
       <div className="absolute inset-0 z-0 overflow-hidden bg-[#141b16]">
         <div
           className="absolute inset-0 bg-cover bg-center filter blur-xl opacity-60 scale-110"
@@ -48,10 +109,8 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Camada sutil de escurecimento para leitura perfeita do card */}
       <div className="absolute inset-0 bg-black/35 backdrop-blur-[1px] pointer-events-none z-0"></div>
 
-      {/* Card de Login com fundo bege/creme aconchegante */}
       <Card className="w-full max-w-lg bg-[#fbf9f4]/95 backdrop-blur-md border-[#dfcfb9] text-[#2c352d] shadow-2xl relative z-10 p-8 md:p-10 rounded-xl">
         <CardHeader className="text-center space-y-4 pb-8">
           <div className="mx-auto w-16 h-16 rounded-xl bg-gradient-to-br from-[#4a6b51] to-[#c8963e] flex items-center justify-center border border-[#dfcfb9] shadow-lg mb-2">
@@ -72,10 +131,20 @@ export default function LoginPage() {
           ) : (
             <div className="space-y-1.5">
               <h2 className="text-xl font-semibold text-[#1c241e]">
-                {signup ? 'Crie suas raízes.' : '"Lá vem a força, lá vem a magia..."'}
+                {mode === 'signup'
+                  ? 'Crie suas raízes.'
+                  : mode === 'forgot' || mode === 'reset'
+                    ? 'Recuperar senha'
+                    : '"Lá vem a força, lá vem a magia..."'}
               </h2>
               <CardDescription className="text-sm text-[#74695d]">
-                {signup ? 'Um novo começo para sua vida financeira.' : 'Entre na sua conta e cultive seu equilíbrio com alegria.'}
+                {mode === 'signup'
+                  ? 'Um novo começo para sua vida financeira.'
+                  : mode === 'forgot'
+                    ? 'Informe seu e-mail para receber o código de recuperação.'
+                    : mode === 'reset'
+                      ? 'Digite o código recebido e defina sua nova senha.'
+                      : 'Entre na sua conta e cultive seu equilíbrio com alegria.'}
               </CardDescription>
             </div>
           )}
@@ -86,27 +155,118 @@ export default function LoginPage() {
             <div className="space-y-6">
               <Button
                 className="w-full bg-[#4a6b51] hover:bg-[#3b5541] text-white font-bold py-4 h-12 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 text-base shadow-lg"
-                onClick={() => { setConfirmation(false); setSignup(false); }}
+                onClick={() => { setConfirmation(false); setMode('login'); }}
               >
                 Voltar para entrar <ArrowRight className="w-5 h-5" />
               </Button>
             </div>
+          ) : mode === 'forgot' ? (
+            <form className="space-y-5" onSubmit={submitForgot}>
+              <div className="space-y-2">
+                <span className="text-sm font-medium text-[#74695d]">E-mail</span>
+                <Input
+                  className="bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51]"
+                  type="email"
+                  placeholder="voce@exemplo.com"
+                  autoComplete="email"
+                  value={email}
+                  onChange={event => setEmail(event.target.value)}
+                  required
+                />
+              </div>
+
+              {error && <p className="text-sm text-rose-600 font-medium text-center" role="alert">{error}</p>}
+              {message && <p className="text-sm text-[#4a6b51] font-medium text-center">{message}</p>}
+
+              <Button
+                type="submit"
+                className="w-full mt-4 bg-[#4a6b51] hover:bg-[#3b5541] text-white font-bold py-4 h-12 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 text-base shadow-lg"
+                disabled={busy}
+              >
+                {busy ? 'Enviando…' : 'Enviar código'}
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+
+              <div className="text-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setMode('login'); setError(''); setMessage(''); }}
+                  className="text-sm text-[#9e734c] font-semibold underline hover:text-[#4a6b51] transition cursor-pointer"
+                >
+                  Voltar para entrar
+                </button>
+              </div>
+            </form>
+          ) : mode === 'reset' ? (
+            <form className="space-y-5" onSubmit={submitReset}>
+              <div className="space-y-2">
+                <span className="text-sm font-medium text-[#74695d]">Código de recuperação</span>
+                <Input
+                  className="bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51]"
+                  type="text"
+                  placeholder="Código / Token"
+                  value={resetToken}
+                  onChange={event => setResetToken(event.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-sm font-medium text-[#74695d]">Nova senha</span>
+                <Input
+                  className="bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51]"
+                  type="password"
+                  placeholder="Nova senha"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={event => setNewPassword(event.target.value)}
+                  required
+                />
+              </div>
+
+              {error && <p className="text-sm text-rose-600 font-medium text-center" role="alert">{error}</p>}
+              {message && <p className="text-sm text-[#4a6b51] font-medium text-center">{message}</p>}
+
+              <Button
+                type="submit"
+                className="w-full mt-4 bg-[#4a6b51] hover:bg-[#3b5541] text-white font-bold py-4 h-12 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 text-base shadow-lg"
+                disabled={busy}
+              >
+                {busy ? 'Salvando…' : 'Redefinir senha'}
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+            </form>
           ) : (
             <>
-              <form className="space-y-5" onSubmit={submit}>
-                {signup && (
-                  <div className="space-y-2">
-                    <span className="text-sm font-medium text-[#74695d]">Seu nome</span>
-                    <Input
-                      className="bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51]"
-                      placeholder="Como podemos chamar você?"
-                      autoComplete="name"
-                      value={name}
-                      onChange={event => setName(event.target.value)}
-                      required
-                      maxLength={80}
-                    />
-                  </div>
+              <form className="space-y-5" onSubmit={submitAuth}>
+                {isSignup && (
+                  <>
+                    <div className="space-y-2">
+                      <span className="text-sm font-medium text-[#74695d]">Seu nome</span>
+                      <Input
+                        className="bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51]"
+                        placeholder="Como podemos chamar você?"
+                        autoComplete="name"
+                        value={name}
+                        onChange={event => setName(event.target.value)}
+                        required
+                        maxLength={80}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="text-sm font-medium text-[#74695d]">Apelido</span>
+                      <Input
+                        className="bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51]"
+                        placeholder="Seu apelido (nickname)"
+                        autoComplete="nickname"
+                        value={nickname}
+                        onChange={event => setNickname(event.target.value)}
+                        required
+                        maxLength={80}
+                      />
+                    </div>
+                  </>
                 )}
 
                 <div className="space-y-2">
@@ -127,9 +287,9 @@ export default function LoginPage() {
                   <Input
                     className="box-border bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51]"
                     type="password"
-                    placeholder={signup ? 'Pelo menos 8 caracteres' : 'Sua senha'}
-                    minLength={signup ? 8 : 1}
-                    autoComplete={signup ? 'new-password' : 'current-password'}
+                    placeholder={isSignup ? 'Pelo menos 8 caracteres' : 'Sua senha'}
+                    minLength={isSignup ? 8 : 1}
+                    autoComplete={isSignup ? 'new-password' : 'current-password'}
                     value={password}
                     onChange={event => setPassword(event.target.value)}
                     required
@@ -137,25 +297,38 @@ export default function LoginPage() {
                 </div>
 
                 {error && <p className="text-sm text-rose-600 font-medium text-center" role="alert">{error}</p>}
+                {message && <p className="text-sm text-[#4a6b51] font-medium text-center">{message}</p>}
 
                 <Button
                   type="submit"
                   className="w-full mt-4 bg-[#4a6b51] hover:bg-[#3b5541] text-white font-bold py-4 h-12 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 text-base shadow-lg"
                   disabled={busy}
                 >
-                  {busy ? 'Aguarde…' : signup ? 'Criar minha conta' : 'Entrar na minha conta'}
+                  {busy ? 'Aguarde…' : isSignup ? 'Criar minha conta' : 'Entrar na minha conta'}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </form>
 
+              {!isSignup && (
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => { setMode('forgot'); setError(''); setMessage(''); }}
+                    className="text-sm text-[#74695d] underline hover:text-[#4a6b51] transition cursor-pointer"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </div>
+              )}
+
               <div className="text-center pt-4 border-t border-[#dfcfb9] text-sm text-[#74695d] flex items-center justify-center gap-2">
-                <span>{signup ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'}</span>
+                <span>{isSignup ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'}</span>
                 <button
                   type="button"
                   className="text-[#9e734c] font-semibold underline hover:text-[#4a6b51] transition cursor-pointer"
-                  onClick={() => { setSignup(!signup); setError(''); }}
+                  onClick={() => { setMode(isSignup ? 'login' : 'signup'); setError(''); setMessage(''); }}
                 >
-                  {signup ? 'Entrar' : 'Criar conta'}
+                  {isSignup ? 'Entrar' : 'Criar conta'}
                 </button>
               </div>
             </>

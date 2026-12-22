@@ -1,11 +1,22 @@
 import React from 'react';
 import { Leaf, TrendingUp, FileText, Users, LogOut, Calendar } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { authService } from '../services/authService';
 
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+
+  async function handleLogout() {
+    try {
+      await authService.logout();
+    } catch {
+      // Token local já é removido no finally do authService.logout
+    } finally {
+      navigate('/login');
+    }
+  }
 
   return (
     <aside className="w-full md:w-72 h-screen sticky top-0 bg-gradient-to-b from-[#162618] via-[#1e3321] to-[#121c13] border-r border-[#2d4231] p-6 flex flex-col justify-between shrink-0 shadow-sm text-[#f9f6f0]">
@@ -27,11 +38,10 @@ export default function Sidebar() {
         <nav className="space-y-2">
           <button
             onClick={() => navigate('/dashboard')}
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${
-              currentPath === '/dashboard'
+            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${currentPath === '/dashboard'
                 ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
                 : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
-            }`}
+              }`}
           >
             <TrendingUp className={`w-5 h-5 ${currentPath === '/dashboard' ? 'text-white' : 'text-[#a8b3a9]'}`} />
             <span>Dashboard</span>
@@ -39,11 +49,10 @@ export default function Sidebar() {
 
           <button
             onClick={() => navigate('/receipts')}
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${
-              currentPath === '/receipts'
+            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${currentPath === '/receipts'
                 ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
                 : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
-            }`}
+              }`}
           >
             <FileText className={`w-5 h-5 ${currentPath === '/receipts' ? 'text-white' : 'text-[#a8b3a9]'}`} />
             <span>Comprovantes</span>
@@ -51,11 +60,10 @@ export default function Sidebar() {
 
           <button
             onClick={() => navigate('/debts')}
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${
-              currentPath === '/debts'
+            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${currentPath === '/debts'
                 ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
                 : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
-            }`}
+              }`}
           >
             <Users className={`w-5 h-5 ${currentPath === '/debts' ? 'text-white' : 'text-[#a8b3a9]'}`} />
             <span>Dívidas</span>
@@ -74,7 +82,7 @@ export default function Sidebar() {
         </div>
 
         <button
-          onClick={() => navigate('/login')}
+          onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-rose-200 hover:bg-rose-950/40 transition cursor-pointer border border-rose-900/40"
         >
           <LogOut className="w-4 h-4 text-rose-300" />
