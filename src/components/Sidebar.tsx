@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Leaf, TrendingUp, FileText, Users, Calendar } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { authService } from '../services/authService';
+import { useCurrentMonth } from '../hooks/useCurrentMonth/useCurrentMonth';
 import { Spinner } from './Spinner/spinner';
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
   const [spinnerOn, setSpinnerOn] = useState(false);
+  const currentMonth = useCurrentMonth();
 
   async function handleLogout() {
     try {
@@ -17,11 +19,6 @@ export default function Sidebar() {
     } finally {
       navigate('/login');
     }
-  }
-  const monthName
-
-  function UpdateMonth() {
-
   }
 
   return (
@@ -83,7 +80,7 @@ export default function Sidebar() {
           <Calendar className="w-4 h-4 text-[#8fb996]" />
           <div>
             <p className="text-[10px] text-[#a8b3a9] uppercase font-bold tracking-wider">Ciclo Fiscal</p>
-            <p className="font-bold text-[#f9f6f0]">Novembro 2026</p>
+            <p className="font-bold text-[#f9f6f0]">{currentMonth}</p>
           </div>
         </div>
 
