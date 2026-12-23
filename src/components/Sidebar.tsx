@@ -1,21 +1,27 @@
-import React from 'react';
-import { Leaf, TrendingUp, FileText, Users, LogOut, Calendar } from 'lucide-react';
+import { useState } from 'react';
+import { Leaf, TrendingUp, FileText, Users, Calendar } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { authService } from '../services/authService';
-
+import { Spinner } from './Spinner/spinner';
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+  const [spinnerOn, setSpinnerOn] = useState(false);
 
   async function handleLogout() {
     try {
+      setSpinnerOn(true);
       await authService.logout();
     } catch {
-      // Token local já é removido no finally do authService.logout
     } finally {
       navigate('/login');
     }
+  }
+  const monthName
+
+  function UpdateMonth() {
+
   }
 
   return (
@@ -39,8 +45,8 @@ export default function Sidebar() {
           <button
             onClick={() => navigate('/dashboard')}
             className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${currentPath === '/dashboard'
-                ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
-                : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
+              ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
+              : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
               }`}
           >
             <TrendingUp className={`w-5 h-5 ${currentPath === '/dashboard' ? 'text-white' : 'text-[#a8b3a9]'}`} />
@@ -50,8 +56,8 @@ export default function Sidebar() {
           <button
             onClick={() => navigate('/receipts')}
             className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${currentPath === '/receipts'
-                ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
-                : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
+              ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
+              : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
               }`}
           >
             <FileText className={`w-5 h-5 ${currentPath === '/receipts' ? 'text-white' : 'text-[#a8b3a9]'}`} />
@@ -61,8 +67,8 @@ export default function Sidebar() {
           <button
             onClick={() => navigate('/debts')}
             className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${currentPath === '/debts'
-                ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
-                : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
+              ? 'bg-[#354f3a] text-white shadow-sm border border-[#486d54]'
+              : 'text-[#a8b3a9] hover:bg-[#223026] hover:text-white'
               }`}
           >
             <Users className={`w-5 h-5 ${currentPath === '/debts' ? 'text-white' : 'text-[#a8b3a9]'}`} />
@@ -83,11 +89,15 @@ export default function Sidebar() {
 
         <button
           onClick={handleLogout}
+          disabled={spinnerOn}
+
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-rose-200 hover:bg-rose-950/40 transition cursor-pointer border border-rose-900/40"
         >
-          <LogOut className="w-4 h-4 text-rose-300" />
+          {spinnerOn && <Spinner />}
+
           <span>Sair da Conta</span>
         </button>
+
       </div>
     </aside>
   );
