@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import Sidebar from '../../components/Sidebar';
+import Sidebar from '@/components/Sidebar/Sidebar';
 import { FileText, Upload, Download, Trash2, Pencil } from 'lucide-react';
 import { receiptService, type Receipt } from '@/services/receiptService';
 

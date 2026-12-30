@@ -3,8 +3,7 @@ import LoginPage from './modules/LoginPage';
 import { Dashboard } from './pages/dashboard/Dashboard';
 import { Receipts } from './pages/receipts/Receipts';
 import { Debts } from './pages/debts/Debts';
-import { ProtectedRoute } from './components/ProtectedRoute';
-
+import { ProtectedRoute } from './routes/ProtectedRoute';
 export default function App() {
   return (
     <BrowserRouter>
