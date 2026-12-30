@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { TrendingUp, PlusCircle, Trash2, ArrowUpRight, DollarSign, Leaf } from 'lucide-react';
-import Sidebar from '../../components/Sidebar';
+import Sidebar from '@/components/Sidebar/Sidebar';
 import { formatCurrency, todayIso } from '@/lib/format';
 import { categoryService, type Category } from '@/services/categoryService';
 import {
@@ -10,6 +10,8 @@ import {
   type TransactionSummary,
   type TransactionType,
 } from '@/services/transactionService';
+import { DashBoardCard } from '@/components/Cards/DashboardCard/dashboardCard';
+
 
 export function Dashboard() {
   const [cycle, setCycle] = useState<CycleType>('monthly');
@@ -140,48 +142,32 @@ export function Dashboard() {
             </div>
           )}
 
+
           {/* Cards de Resumo */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-[#fbf9f4] border border-[#dfcfb9] p-6 rounded-xl shadow-xs relative overflow-hidden group hover:border-[#cbd7b6] transition">
-              <div className="flex justify-between items-start">
-                <span className="text-xs font-semibold text-[#74695d] uppercase tracking-wider">Entradas</span>
-                <span className="p-2.5 bg-[#e5ebd9] rounded-lg text-[#3f5231] border border-[#cbd7b6]">
-                  <TrendingUp className="w-5 h-5" />
-                </span>
-              </div>
-              <div className="mt-4">
-                <span className="text-3xl font-black text-[#1c241e]">R$ {formatCurrency(summary.total_entradas)}</span>
-              </div>
-              <p className="text-xs text-[#3f5231] mt-2 flex items-center gap-1 font-semibold">
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#3f5231]" /> Total recebido no ciclo
-              </p>
-            </div>
 
-            <div className="bg-[#fbf9f4] border border-[#dfcfb9] p-6 rounded-xl shadow-xs relative overflow-hidden group hover:border-[#cbd7b6] transition">
-              <div className="flex justify-between items-start">
-                <span className="text-xs font-semibold text-[#74695d] uppercase tracking-wider">Gastos</span>
-                <span className="p-2.5 bg-[#e5ebd9] rounded-lg text-[#9e734c] border border-[#cbd7b6]">
-                  <DollarSign className="w-5 h-5" />
-                </span>
-              </div>
-              <div className="mt-4">
-                <span className="text-3xl font-black text-[#9e734c]">R$ {formatCurrency(summary.total_gastos)}</span>
-              </div>
-              <p className="text-xs text-[#74695d] mt-2">Total gasto no ciclo</p>
-            </div>
+          <div className="  grid grid-cols-1 md:grid-cols-3 gap-2 ">
+            <DashBoardCard
+              title='Entradas'
+              value={`R$ ${formatCurrency(summary.total_entradas)}`}
+              icon={<TrendingUp className="w-5 h-5 text-g-primary-dark-green" />}
+              footer={<span>Total recebido no ciclo</span>}
+            />
 
-            <div className="bg-[#fbf9f4] border border-[#dfcfb9] p-6 rounded-xl shadow-xs relative overflow-hidden group hover:border-[#cbd7b6] transition">
-              <div className="flex justify-between items-start">
-                <span className="text-xs font-semibold text-[#74695d] uppercase tracking-wider">Saldo do Período</span>
-                <span className="p-2.5 bg-[#e5ebd9] rounded-lg text-[#3f5231] border border-[#cbd7b6]">
-                  <Leaf className="w-5 h-5" />
-                </span>
-              </div>
-              <div className="mt-4">
-                <span className="text-3xl font-black text-[#1c241e]">R$ {formatCurrency(summary.saldo)}</span>
-              </div>
-              <p className="text-xs text-[#74695d] mt-2">Entradas menos gastos</p>
-            </div>
+            <DashBoardCard
+              title='Gastos'
+              value={`R$ ${formatCurrency(summary.total_gastos)}`}
+              valueClassName="text-m-expense"
+              icon={<DollarSign className='w-5 h-5 text-m-expense' />}
+              footer={<span> Total gasto no ciclo</span>}
+            />
+
+            <DashBoardCard
+              title='saldo do período'
+              value={`R$ ${formatCurrency(summary.saldo)}`}
+              icon={<Leaf className="w-5 h-5 text-g-primary-dark-green" />}
+              footer={<span> Saldo total do período</span>}
+            />
+
           </div>
 
           {/* Formulário Rápido */}
@@ -205,6 +191,7 @@ export function Dashboard() {
                 onChange={e => setAmount(e.target.value)}
                 className="bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] placeholder-[#9e8f7e] focus:outline-none focus:border-[#3f5231] transition"
               />
+
               <select
                 value={type}
                 onChange={e => setType(e.target.value as TransactionType)}
