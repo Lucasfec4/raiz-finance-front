@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+@theme {
+    /* Fundos */
+    --color-bg: #f9f6f0;
+    --color-card: #fbf9f4;
+    --color-muted: #f0ece1;
+    --color-hover: #b1afabe1;
+
+    /* Textos */
+    --color-text: #2c352d;
+    --color-card-foreground: #1c241e;
+    --color-muted-foreground: #74695d;
+    --color-text-light: #9e8f7e;
+    --color-text-soft: #a8b3a9;
+
+    /* Bordas */
+    --color-border: #dfcfb9;
+
+    /* Verde (Marca / Entradas) */
+    --color-g-primary-green: #3f5231; 
+    --color-g-primary-dark-green: #2e3d23;
+    --color-g-primary-soft-green: #e5ebd9;
+    --color-g-primary-border-green: #cbd7b6;
+
+    /* Terra / Destaque (Gastos) */
+    --color-m-expense: #9e734c;
+    --color-m-gold: #c8963e;
+    --color-m-sand: #dfcca3;
+
+    /* Sidebar  */
+    --color-g-forest: #4a6b51;
+    --color-g-forest-hover: #3b5541;
+    --color-g-forest-dark: #223026;
+    --color-g-forest-soft: #e8efe4;
+    --color-g-forest-light: #8fb996;
+}
