@@ -82,15 +82,15 @@ export function Receipts() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f9f6f0] text-[#2c3521] flex flex-col md:flex-row font-sans selection:bg-[#3f5231] selection:text-white">
+    <div className="min-h-screen bg-bg text-text flex flex-col md:flex-row font-sans selection:bg-g-primary-green selection:text-white">
       <Sidebar />
-      <main className="flex-1 px-4 sm:px-8 md:px-12 py-8 overflow-y-auto bg-gradient-to-br from-[#f9f6f0] via-[#f2ece1] to-[#e8efe4]">
+      <main className="flex-1 px-4 sm:px-8 md:px-12 py-8 overflow-y-auto bg-gradient-to-br from-bg via-[#f2ece1] to-g-forest-soft">
         <div className="max-w-none space-y-8">
-          <header className="border-b border-[#dfcfb9]/60 pb-6">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#1c241e]">
-              Central de <span className="text-[#9e734c]">Comprovantes</span>
+          <header className="border-b border-border/60 pb-6">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-card-foreground">
+              Central de <span className="text-m-expense">Comprovantes</span>
             </h1>
-            <p className="text-sm text-[#74695d] mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Armazene, organize e acompanhe todos os comprovantes financeiros enviados e recebidos.
             </p>
           </header>
@@ -107,21 +107,21 @@ export function Receipts() {
           {/* Formulário de Upload */}
           <form
             onSubmit={handleUpload}
-            className="bg-[#fbf9f4] border border-[#dfcfb9] p-6 md:p-8 rounded-xl shadow-xs grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
+            className="bg-card border border-border p-6 md:p-8 rounded-xl shadow-xs grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
           >
             <div>
-              <label className="block text-xs font-semibold text-[#74695d] mb-1">Título</label>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1">Título</label>
               <input
                 type="text"
                 placeholder="Título do comprovante"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                className="w-full bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] placeholder-[#9e8f7e] focus:outline-none focus:border-[#3f5231] transition"
+                className="w-full bg-muted border border-border rounded-lg px-4 py-3 text-sm text-text placeholder-text-light focus:outline-none focus:border-g-primary-green transition"
               />
             </div>
 
             <div>
-              <label htmlFor="receipt-file" className="block text-xs font-semibold text-[#74695d] mb-1">
+              <label htmlFor="receipt-file" className="block text-xs font-semibold text-muted-foreground mb-1">
                 Arquivo (PDF, JPG, PNG)
               </label>
               <input
@@ -129,35 +129,35 @@ export function Receipts() {
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png"
                 onChange={e => setFile(e.target.files?.[0] ?? null)}
-                className="w-full bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-3 py-2.5 text-sm text-[#2c352d]"
+                className="w-full bg-muted border border-border rounded-lg px-3 py-2.5 text-sm text-text"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#74695d] mb-1">Data</label>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1">Data</label>
               <input
                 type="date"
                 value={issuedAt}
                 onChange={e => setIssuedAt(e.target.value)}
-                className="w-full bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] focus:outline-none focus:border-[#3f5231] transition"
+                className="w-full bg-muted border border-border rounded-lg px-4 py-3 text-sm text-text focus:outline-none focus:border-g-primary-green transition"
               />
             </div>
 
             <button
               type="submit"
-              className="bg-[#3f5231] hover:bg-[#2e3d23] text-white font-bold py-3 px-6 rounded-xl transition text-sm shadow-xs cursor-pointer flex items-center justify-center gap-2"
+              className="bg-g-primary-green hover:bg-g-primary-dark-green text-white font-bold py-3 px-6 rounded-xl transition text-sm shadow-xs cursor-pointer flex items-center justify-center gap-2"
             >
               <Upload className="w-4 h-4" /> Enviar Comprovante
             </button>
           </form>
 
-          <div className="bg-[#fbf9f4] border border-[#dfcfb9] p-6 md:p-8 rounded-xl shadow-xs space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#dfcfb9] pb-5">
+          <div className="bg-card border border-border p-6 md:p-8 rounded-xl shadow-xs space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
               <div>
-                <h2 className="text-lg font-bold text-[#1c241e] flex items-center gap-2.5">
-                  <FileText className="w-5 h-5 text-[#3f5231]" /> Comprovantes Recentes
+                <h2 className="text-lg font-bold text-card-foreground flex items-center gap-2.5">
+                  <FileText className="w-5 h-5 text-g-primary-green" /> Comprovantes Recentes
                 </h2>
-                <p className="text-xs text-[#74695d] mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {loading ? 'Carregando...' : `${receipts.length} comprovantes cadastrados.`}
                 </p>
               </div>
@@ -167,13 +167,13 @@ export function Receipts() {
               {receipts.map(receipt => (
                 <div
                   key={receipt.id}
-                  className="bg-[#f0ece1] border border-[#dfcfb9] p-6 rounded-xl space-y-3 group hover:border-[#cbd7b6] transition"
+                  className="bg-muted border border-border p-6 rounded-xl space-y-3 group hover:border-g-primary-border-green transition"
                 >
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-[#74695d] uppercase tracking-wider font-semibold">
+                    <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                       Comprovante #{receipt.id}
                     </span>
-                    <span className="text-xs bg-[#e5ebd9] text-[#3f5231] px-3 py-1 rounded-full border border-[#cbd7b6] font-medium">
+                    <span className="text-xs bg-g-primary-soft-green text-g-primary-green px-3 py-1 rounded-full border border-g-primary-border-green font-medium">
                       {receipt.issued_at ?? 'Sem data'}
                     </span>
                   </div>
@@ -184,12 +184,12 @@ export function Receipts() {
                         type="text"
                         value={editingTitle}
                         onChange={e => setEditingTitle(e.target.value)}
-                        className="flex-1 bg-[#fbf9f4] border border-[#dfcfb9] rounded-lg px-3 py-2 text-sm text-[#2c352d]"
+                        className="flex-1 bg-card border border-border rounded-lg px-3 py-2 text-sm text-text"
                       />
                       <button
                         type="button"
                         onClick={() => void handleSaveEdit(receipt.id)}
-                        className="px-4 py-2 bg-[#3f5231] text-white rounded-lg text-xs font-semibold cursor-pointer"
+                        className="px-4 py-2 bg-g-primary-green text-white rounded-lg text-xs font-semibold cursor-pointer"
                       >
                         Salvar
                       </button>
@@ -197,10 +197,10 @@ export function Receipts() {
                   ) : (
                     <div className="flex justify-between items-center pt-2 gap-3">
                       <div>
-                        <h3 className="font-semibold text-base text-[#1c241e]">
+                        <h3 className="font-semibold text-base text-card-foreground">
                           {receipt.title || receipt.original_name}
                         </h3>
-                        <p className="text-xs text-[#74695d] mt-1">{receipt.original_name}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{receipt.original_name}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -209,7 +209,7 @@ export function Receipts() {
                             setEditingId(receipt.id);
                             setEditingTitle(receipt.title || receipt.original_name);
                           }}
-                          className="p-2.5 bg-[#fbf9f4] hover:bg-[#e5ebd9] text-[#74695d] rounded-lg border border-[#dfcfb9] transition cursor-pointer"
+                          className="p-2.5 bg-card hover:bg-g-primary-soft-green text-muted-foreground rounded-lg border border-border transition cursor-pointer"
                           title="Editar"
                         >
                           <Pencil className="w-4 h-4" />
@@ -217,7 +217,7 @@ export function Receipts() {
                         <button
                           type="button"
                           onClick={() => void handleDownload(receipt)}
-                          className="p-2.5 bg-[#fbf9f4] hover:bg-[#e5ebd9] text-[#3f5231] rounded-lg border border-[#dfcfb9] transition cursor-pointer"
+                          className="p-2.5 bg-card hover:bg-g-primary-soft-green text-g-primary-green rounded-lg border border-border transition cursor-pointer"
                           title="Baixar"
                         >
                           <Download className="w-4 h-4" />
@@ -225,7 +225,7 @@ export function Receipts() {
                         <button
                           type="button"
                           onClick={() => void handleDelete(receipt.id)}
-                          className="p-2.5 bg-[#fbf9f4] hover:bg-rose-50 text-gray-400 hover:text-rose-500 rounded-lg border border-[#dfcfb9] transition cursor-pointer"
+                          className="p-2.5 bg-card hover:bg-rose-50 text-gray-400 hover:text-rose-500 rounded-lg border border-border transition cursor-pointer"
                           title="Excluir"
                         >
                           <Trash2 className="w-4 h-4" />

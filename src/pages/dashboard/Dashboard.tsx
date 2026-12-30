@@ -100,16 +100,16 @@ export function Dashboard() {
 
   return (
 
-    <div className="min-h-screen bg-[#f9f6f0] text-[#2c3521] flex flex-col md:flex-row font-sans selection:bg-[#3f5231] selection:text-white">
+    <div className="min-h-screen bg-bg text-text flex flex-col md:flex-row font-sans selection:bg-g-primary-green selection:text-white">
       <Sidebar />
-      <main className="flex-1 px-4 sm:px-8 md:px-12 py-8 overflow-y-auto bg-gradient-to-br from-[#f9f6f0] via-[#f2ece1] to-[#e8efe4]">
+      <main className="flex-1 px-4 sm:px-8 md:px-12 py-8 overflow-y-auto bg-gradient-to-br from-bg via-[#f2ece1] to-g-forest-soft">
         <div className="max-w-none space-y-8">
-          <header className="border-b border-[#dfcfb9]/60 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <header className="border-b border-border/60 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#1c241e]">
-                Dashboard <span className="text-[#9e734c]">Financeiro</span>
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-card-foreground">
+                Dashboard <span className="text-m-expense">Financeiro</span>
               </h1>
-              <p className="text-sm text-[#74695d] mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Monitore seus ciclos semanais, mensais e anuais com clareza e equilíbrio.
               </p>
             </div>
@@ -124,8 +124,8 @@ export function Dashboard() {
                   type="button"
                   onClick={() => setCycle(option.value)}
                   className={`px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${cycle === option.value
-                    ? 'bg-[#3f5231] text-white border-[#3f5231]'
-                    : 'bg-[#fbf9f4] text-[#74695d] border-[#dfcfb9] hover:border-[#3f5231]'
+                    ? 'bg-g-primary-green text-white border-g-primary-green'
+                    : 'bg-card text-muted-foreground border-border hover:border-g-primary-green'
                     }`}
                 >
                   {option.label}
@@ -171,9 +171,9 @@ export function Dashboard() {
           </div>
 
           {/* Formulário Rápido */}
-          <div className="bg-[#fbf9f4] border border-[#dfcfb9] p-6 md:p-8 rounded-xl shadow-xs">
-            <h2 className="text-base font-bold text-[#1c241e] mb-5 flex items-center gap-2">
-              <PlusCircle className="w-5 h-5 text-[#3f5231]" /> Registrar Novo Lançamento
+          <div className="bg-card border border-border p-6 md:p-8 rounded-xl shadow-xs">
+            <h2 className="text-base font-bold text-card-foreground mb-5 flex items-center gap-2">
+              <PlusCircle className="w-5 h-5 text-g-primary-green" /> Registrar Novo Lançamento
             </h2>
             <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-6 gap-4">
               <input
@@ -181,7 +181,7 @@ export function Dashboard() {
                 placeholder="Ex: Supermercado"
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                className="bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] placeholder-[#9e8f7e] focus:outline-none focus:border-[#3f5231] transition"
+                className="bg-muted border border-border rounded-lg px-4 py-3 text-sm text-text placeholder-text-light focus:outline-none focus:border-g-primary-green transition"
               />
               <input
                 type="number"
@@ -189,14 +189,14 @@ export function Dashboard() {
                 placeholder="Valor (R$)"
                 value={amount}
                 onChange={e => setAmount(e.target.value)}
-                className="bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] placeholder-[#9e8f7e] focus:outline-none focus:border-[#3f5231] transition"
+                className="bg-muted border border-border rounded-lg px-4 py-3 text-sm text-text placeholder-text-light focus:outline-none focus:border-g-primary-green transition"
               />
 
               <select
                 value={type}
                 onChange={e => setType(e.target.value as TransactionType)}
                 aria-label="Tipo"
-                className="bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] focus:outline-none focus:border-[#3f5231] transition"
+                className="bg-muted border border-border rounded-lg px-4 py-3 text-sm text-text focus:outline-none focus:border-g-primary-green transition"
               >
                 <option value="expense">Gasto</option>
                 <option value="income">Entrada</option>
@@ -205,7 +205,7 @@ export function Dashboard() {
                 value={categoryId}
                 onChange={e => setCategoryId(e.target.value)}
                 aria-label="Categoria"
-                className="bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] focus:outline-none focus:border-[#3f5231] transition"
+                className="bg-muted border border-border rounded-lg px-4 py-3 text-sm text-text focus:outline-none focus:border-g-primary-green transition"
               >
                 <option value="">Sem categoria</option>
                 {categories.map(cat => (
@@ -219,11 +219,11 @@ export function Dashboard() {
                 value={occurredAt}
                 onChange={e => setOccurredAt(e.target.value)}
                 aria-label="Data"
-                className="bg-[#f0ece1] border border-[#dfcfb9] rounded-lg px-4 py-3 text-sm text-[#2c352d] focus:outline-none focus:border-[#3f5231] transition"
+                className="bg-muted border border-border rounded-lg px-4 py-3 text-sm text-text focus:outline-none focus:border-g-primary-green transition"
               />
               <button
                 type="submit"
-                className="bg-[#3f5231] hover:bg-[#2e3d23] text-white font-bold py-3 px-6 rounded-lg transition text-sm shadow-xs active:scale-95 cursor-pointer flex items-center justify-center"
+                className="bg-g-primary-green hover:bg-g-primary-dark-green text-white font-bold py-3 px-6 rounded-lg transition text-sm shadow-xs active:scale-95 cursor-pointer flex items-center justify-center"
               >
                 Adicionar
               </button>
@@ -231,17 +231,17 @@ export function Dashboard() {
           </div>
 
           {/* Tabela de Transações */}
-          <div className="bg-[#fbf9f4] border border-[#dfcfb9] rounded-xl overflow-hidden shadow-xs">
-            <div className="p-6 border-b border-[#dfcfb9] flex justify-between items-center">
-              <h3 className="text-base font-bold text-[#1c241e]">Lançamentos Recentes</h3>
-              <span className="text-xs text-[#74695d] bg-[#f0ece1] px-3.5 py-1 rounded-full border border-[#dfcfb9] font-medium">
+          <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+            <div className="p-6 border-b border-border flex justify-between items-center">
+              <h3 className="text-base font-bold text-card-foreground">Lançamentos Recentes</h3>
+              <span className="text-xs text-muted-foreground bg-muted px-3.5 py-1 rounded-full border border-border font-medium">
                 {loading ? 'Carregando...' : `${transactions.length} registros`}
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#f0ece1] text-[#74695d] text-xs uppercase tracking-wider border-b border-[#dfcfb9]">
+                  <tr className="bg-muted text-muted-foreground text-xs uppercase tracking-wider border-b border-border">
                     <th className="p-4">Data</th>
                     <th className="p-4">Descrição</th>
                     <th className="p-4">Categoria</th>
@@ -249,18 +249,18 @@ export function Dashboard() {
                     <th className="p-4 text-center">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#dfcfb9]/40 text-sm">
+                <tbody className="divide-y divide-border/40 text-sm">
                   {transactions.map(t => (
-                    <tr key={t.id} className="hover:bg-[#f0ece1]/50 transition">
-                      <td className="p-4 text-[#74695d] text-xs">{t.occurred_at}</td>
-                      <td className="p-4 font-semibold text-[#1c241e]">{t.description ?? 'Sem descrição'}</td>
+                    <tr key={t.id} className="hover:bg-muted/50 transition">
+                      <td className="p-4 text-muted-foreground text-xs">{t.occurred_at}</td>
+                      <td className="p-4 font-semibold text-card-foreground">{t.description ?? 'Sem descrição'}</td>
                       <td className="p-4">
-                        <span className="bg-[#f0ece1] text-[#9e734c] text-xs px-3 py-1 rounded-full border border-[#dfcfb9] font-medium">
+                        <span className="bg-muted text-m-expense text-xs px-3 py-1 rounded-full border border-border font-medium">
                           {categoryName(t.category_id)}
                         </span>
                       </td>
                       <td
-                        className={`p-4 text-right font-bold ${t.type === 'income' ? 'text-[#3f5231]' : 'text-[#9e734c]'
+                        className={`p-4 text-right font-bold ${t.type === 'income' ? 'text-g-primary-green' : 'text-m-expense'
                           }`}
                       >
                         {t.type === 'income' ? '+ ' : '- '}R$ {formatCurrency(Number(t.amount))}
