@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import Sidebar from '../../components/Sidebar';
+import Sidebar from '@/components/Sidebar/Sidebar';
 import { formatCurrency } from '@/lib/format';
 import { Users, PlusCircle, CheckCircle2, Clock, Trash2 } from 'lucide-react';
 import { debtService, type Debt, type DebtStatus, type DebtType } from '@/services/debtService';
@@ -195,11 +195,10 @@ export function Debts() {
                       {d.type === 'receivable' ? '🟢 Ela te deve' : '🟠 Você deve'}
                     </span>
                     <span
-                      className={`text-xs px-3 py-1 rounded-full border font-medium flex items-center gap-1 ${
-                        d.status === 'paid'
+                      className={`text-xs px-3 py-1 rounded-full border font-medium flex items-center gap-1 ${d.status === 'paid'
                           ? 'bg-[#e5ebd9] text-[#3f5231] border-[#cbd7b6]'
                           : 'bg-[#f9f6f0] text-[#9e734c] border-[#dfcfb9]'
-                      }`}
+                        }`}
                     >
                       {d.status === 'paid' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       {d.status === 'paid' ? 'Quitado' : 'Pendente'}

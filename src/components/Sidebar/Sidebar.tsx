@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Leaf, TrendingUp, FileText, Users, Calendar } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { authService } from '../services/authService';
-import { useCurrentMonth } from '../hooks/useCurrentMonth/useCurrentMonth';
-import { Spinner } from './Spinner/spinner';
+import { authService } from '../../services/authService';
+import { useCurrentMonth } from '../../hooks/useCurrentMonth/useCurrentMonth';
+import { Spinner } from '../Spinner/spinner';
+
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,7 +21,6 @@ export default function Sidebar() {
       navigate('/login');
     }
   }
-
   return (
     <aside className="w-full md:w-72 h-screen sticky top-0 bg-gradient-to-b from-[#162618] via-[#1e3321] to-[#121c13] border-r border-[#2d4231] p-6 flex flex-col justify-between shrink-0 shadow-sm text-[#f9f6f0]">
       <div className="space-y-8">
