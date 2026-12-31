@@ -9,6 +9,10 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/cadastro" element={<LoginPage />} />
+        <Route path="/esqueci-senha" element={<LoginPage />} />
+        <Route path="/verificar-codigo" element={<LoginPage />} />
+        <Route path="/redefinir-senha" element={<LoginPage />} />
         <Route
           path="/dashboard"
           element={

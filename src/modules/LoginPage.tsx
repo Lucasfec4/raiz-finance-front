@@ -1,28 +1,65 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Leaf, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '@/services/authService';
+import { clearAuthToken } from '@/services/api';
 
-type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
+type AuthMode = 'login' | 'signup' | 'forgot' | 'verify' | 'reset';
+
+interface AuthRouteState {
+  email?: string;
+  token?: string;
+  message?: string;
+}
+
+function getModeFromPath(pathname: string): AuthMode {
+  switch (pathname) {
+    case '/cadastro':
+      return 'signup';
+    case '/esqueci-senha':
+      return 'forgot';
+    case '/verificar-codigo':
+      return 'verify';
+    case '/redefinir-senha':
+      return 'reset';
+    default:
+      return 'login';
+  }
+}
 
 export default function LoginPage() {
-  const [mode, setMode] = useState<AuthMode>('login');
-  const [email, setEmail] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const routeState = (location.state as AuthRouteState | null) ?? null;
+  const mode = getModeFromPath(location.pathname);
+
+  const [email, setEmail] = useState(routeState?.email ?? '');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [nickname, setNickname] = useState('');
-  const [resetToken, setResetToken] = useState('');
+  const [resetToken, setResetToken] = useState(routeState?.token ?? '');
   const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(routeState?.message ?? '');
   const [confirmation, setConfirmation] = useState(false);
-  const navigate = useNavigate();
 
   const isSignup = mode === 'signup';
+
+  useEffect(() => {
+    setError('');
+    setConfirmation(false);
+    if (routeState?.email) {
+      setEmail(routeState.email);
+    }
+    if (routeState?.token) {
+      setResetToken(routeState.token);
+    }
+    setMessage(routeState?.message ?? '');
+  }, [location.pathname, routeState?.email, routeState?.token, routeState?.message]);
 
   async function submitAuth(event: React.FormEvent) {
     event.preventDefault();
@@ -39,7 +76,11 @@ export default function LoginPage() {
           password,
           password_confirmation: password,
         });
-        navigate('/dashboard');
+        clearAuthToken();
+        setPassword('');
+        setName('');
+        setNickname('');
+        setConfirmation(true);
         return;
       }
 
@@ -60,10 +101,36 @@ export default function LoginPage() {
 
     try {
       await authService.forgotPassword(email);
-      setMessage('Código enviado! Informe o token e sua nova senha abaixo.');
-      setMode('reset');
+      navigate('/verificar-codigo', {
+        state: {
+          email,
+          message: 'Código enviado! Digite o código recebido no seu e-mail.',
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao solicitar recuperação.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitVerify(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const response = await authService.verifyResetCode(email, resetToken.trim());
+      navigate('/redefinir-senha', {
+        state: {
+          email,
+          token: resetToken.trim(),
+          message: response.message,
+        },
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Código inválido ou expirado.');
     } finally {
       setBusy(false);
     }
@@ -82,10 +149,14 @@ export default function LoginPage() {
         password: newPassword,
         password_confirmation: newPassword,
       });
-      setMessage('Senha redefinida com sucesso. Faça login com sua nova senha.');
       setResetToken('');
       setNewPassword('');
-      setMode('login');
+      navigate('/login', {
+        state: {
+          email,
+          message: 'Senha redefinida com sucesso. Faça login com sua nova senha.',
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao redefinir senha.');
     } finally {
@@ -123,9 +194,9 @@ export default function LoginPage() {
           {confirmation ? (
             <div className="space-y-3 pt-3">
               <ShieldCheck className="mx-auto text-[#4a6b51] mb-2" size={42} />
-              <h2 className="text-2xl font-bold text-[#1c241e]">Confira seu e-mail</h2>
+              <h2 className="text-2xl font-bold text-[#1c241e]">Cadastro concluído!</h2>
               <CardDescription className="text-sm text-[#74695d]">
-                Enviamos um link de confirmação para o seu e-mail. Confirme sua conta para começar.
+                Sua conta foi criada com sucesso. Volte para a tela de login para entrar.
               </CardDescription>
             </div>
           ) : (
@@ -133,7 +204,7 @@ export default function LoginPage() {
               <h2 className="text-xl font-semibold text-[#1c241e]">
                 {mode === 'signup'
                   ? 'Crie suas raízes.'
-                  : mode === 'forgot' || mode === 'reset'
+                  : mode === 'forgot' || mode === 'verify' || mode === 'reset'
                     ? 'Recuperar senha'
                     : '"Lá vem a força, lá vem a magia..."'}
               </h2>
@@ -142,9 +213,11 @@ export default function LoginPage() {
                   ? 'Um novo começo para sua vida financeira.'
                   : mode === 'forgot'
                     ? 'Informe seu e-mail para receber o código de recuperação.'
-                    : mode === 'reset'
-                      ? 'Digite o código recebido e defina sua nova senha.'
-                      : 'Entre na sua conta e cultive seu equilíbrio com alegria.'}
+                    : mode === 'verify'
+                      ? 'Informe o código enviado para o seu e-mail.'
+                      : mode === 'reset'
+                        ? 'Código validado! Agora defina sua nova senha.'
+                        : 'Entre na sua conta e cultive seu equilíbrio com alegria.'}
               </CardDescription>
             </div>
           )}
@@ -155,7 +228,7 @@ export default function LoginPage() {
             <div className="space-y-6">
               <Button
                 className="w-full bg-[#4a6b51] hover:bg-[#3b5541] text-white font-bold py-4 h-12 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 text-base shadow-lg"
-                onClick={() => { setConfirmation(false); setMode('login'); }}
+                onClick={() => { setConfirmation(false); navigate('/login', { state: { email } }); }}
               >
                 Voltar para entrar <ArrowRight className="w-5 h-5" />
               </Button>
@@ -190,10 +263,46 @@ export default function LoginPage() {
               <div className="text-center pt-2">
                 <button
                   type="button"
-                  onClick={() => { setMode('login'); setError(''); setMessage(''); }}
+                  onClick={() => navigate('/login')}
                   className="text-sm text-[#9e734c] font-semibold underline hover:text-[#4a6b51] transition cursor-pointer"
                 >
                   Voltar para entrar
+                </button>
+              </div>
+            </form>
+          ) : mode === 'verify' ? (
+            <form className="space-y-5" onSubmit={submitVerify}>
+              <div className="space-y-2">
+                <span className="text-sm font-medium text-[#74695d]">Código de recuperação</span>
+                <Input
+                  className="bg-[#f0ece1] border-[#dfcfb9] text-[#2c352d] placeholder-[#9e8f7e] h-12 text-base px-4 focus-visible:ring-[#4a6b51] text-center tracking-[0.25em] font-semibold"
+                  type="text"
+                  placeholder="Código / Token"
+                  value={resetToken}
+                  onChange={event => setResetToken(event.target.value)}
+                  required
+                />
+              </div>
+
+              {error && <p className="text-sm text-rose-600 font-medium text-center" role="alert">{error}</p>}
+              {message && <p className="text-sm text-[#4a6b51] font-medium text-center">{message}</p>}
+
+              <Button
+                type="submit"
+                className="w-full mt-4 bg-[#4a6b51] hover:bg-[#3b5541] text-white font-bold py-4 h-12 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 text-base shadow-lg"
+                disabled={busy}
+              >
+                {busy ? 'Validando…' : 'Validar código'}
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+
+              <div className="text-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/esqueci-senha', { state: { email } })}
+                  className="text-sm text-[#9e734c] font-semibold underline hover:text-[#4a6b51] transition cursor-pointer"
+                >
+                  Reenviar código
                 </button>
               </div>
             </form>
@@ -313,7 +422,7 @@ export default function LoginPage() {
                 <div className="text-center">
                   <button
                     type="button"
-                    onClick={() => { setMode('forgot'); setError(''); setMessage(''); }}
+                    onClick={() => navigate('/esqueci-senha', { state: { email } })}
                     className="text-sm text-[#74695d] underline hover:text-[#4a6b51] transition cursor-pointer"
                   >
                     Esqueci minha senha
@@ -326,7 +435,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   className="text-[#9e734c] font-semibold underline hover:text-[#4a6b51] transition cursor-pointer"
-                  onClick={() => { setMode(isSignup ? 'login' : 'signup'); setError(''); setMessage(''); }}
+                  onClick={() => navigate(isSignup ? '/login' : '/cadastro')}
                 >
                   {isSignup ? 'Entrar' : 'Criar conta'}
                 </button>

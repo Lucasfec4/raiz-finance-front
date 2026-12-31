@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { vi } from 'vitest'
 import App from '../App'
-import Sidebar from '../components/Sidebar'
+import Sidebar from '@/components/Sidebar/Sidebar'
 import LoginPage from './LoginPage'
 
 const TOKEN_STORAGE_KEY = 'auth_token'
@@ -26,7 +26,7 @@ describe('Auth frontend flows (TDD Red)', () => {
     vi.unstubAllGlobals()
   })
 
-  it('registers with name, nickname, email and password and saves the Sanctum token', async () => {
+  it('registers with name, nickname, email and password, shows confirmation screen and returns to login', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn().mockResolvedValueOnce(
       mockJsonResponse(
@@ -43,6 +43,7 @@ describe('Auth frontend flows (TDD Red)', () => {
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/cadastro" element={<LoginPage />} />
           <Route path="/dashboard" element={<div>Área Autenticada</div>} />
         </Routes>
       </MemoryRouter>,
@@ -63,8 +64,13 @@ describe('Auth frontend flows (TDD Red)', () => {
           body: expect.stringContaining('"nickname":"Lucas"'),
         }),
       )
-      expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe('register-sanctum-token')
+      expect(screen.getByText(/cadastro concluído!/i)).toBeInTheDocument()
+      expect(screen.queryByText('Área Autenticada')).not.toBeInTheDocument()
+      expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
     })
+
+    await user.click(screen.getByRole('button', { name: /voltar para entrar/i }))
+    expect(screen.getByRole('button', { name: /entrar na minha conta/i })).toBeInTheDocument()
   })
 
   it('logs in with valid credentials, saves token and redirects to /dashboard', async () => {
@@ -81,6 +87,7 @@ describe('Auth frontend flows (TDD Red)', () => {
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/cadastro" element={<LoginPage />} />
           <Route path="/dashboard" element={<div>Área Autenticada</div>} />
         </Routes>
       </MemoryRouter>,
@@ -111,6 +118,7 @@ describe('Auth frontend flows (TDD Red)', () => {
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/cadastro" element={<LoginPage />} />
           <Route path="/dashboard" element={<div>Área Autenticada</div>} />
         </Routes>
       </MemoryRouter>,
@@ -125,11 +133,12 @@ describe('Auth frontend flows (TDD Red)', () => {
     expect(screen.queryByText('Área Autenticada')).not.toBeInTheDocument()
   })
 
-  it('requests password reset and submits new password with token', async () => {
+  it('requests password reset, verifies code and submits new password', async () => {
     const user = userEvent.setup()
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(mockJsonResponse({ message: 'Instruções enviadas.' }))
+      .mockResolvedValueOnce(mockJsonResponse({ message: 'Código válido!' }))
       .mockResolvedValueOnce(mockJsonResponse({ message: 'Senha redefinida com sucesso.' }))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -137,6 +146,9 @@ describe('Auth frontend flows (TDD Red)', () => {
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/esqueci-senha" element={<LoginPage />} />
+          <Route path="/verificar-codigo" element={<LoginPage />} />
+          <Route path="/redefinir-senha" element={<LoginPage />} />
         </Routes>
       </MemoryRouter>,
     )
@@ -152,8 +164,20 @@ describe('Auth frontend flows (TDD Red)', () => {
       )
     })
 
-    await user.type(screen.getByPlaceholderText(/código|token/i), '123456')
-    await user.type(screen.getByPlaceholderText(/nova senha/i), 'new-password123')
+    await user.type(await screen.findByPlaceholderText(/código|token/i), '123456')
+    await user.click(screen.getByRole('button', { name: /validar código/i }))
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/api/auth/verify-reset-code'),
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.stringContaining('"token":"123456"'),
+        }),
+      )
+    })
+
+    await user.type(await screen.findByPlaceholderText(/nova senha/i), 'new-password123')
     await user.click(screen.getByRole('button', { name: /redefinir senha/i }))
 
     await waitFor(() => {
