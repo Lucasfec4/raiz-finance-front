@@ -58,6 +58,13 @@ export const authService = {
     })
   },
 
+  async verifyResetCode(email: string, token: string): Promise<{ message: string }> {
+    return apiRequest('/api/auth/verify-reset-code', {
+      method: 'POST',
+      body: JSON.stringify({ email, token }),
+    })
+  },
+
   async resetPassword(payload: ResetPasswordPayload): Promise<{ message: string }> {
     return apiRequest('/api/auth/reset-password', {
       method: 'POST',
